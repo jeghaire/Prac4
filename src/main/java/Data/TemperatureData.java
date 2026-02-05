@@ -4,65 +4,51 @@
  */
 package Data;
 
-import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
-import java.time.LocalDateTime;
-import static java.time.LocalDateTime.now;
-import java.time.format.DateTimeFormatter;
+import java.beans.PropertyChangeSupport;
 
 /**
  *
- * @author comqsjb
+ * @author 7COM1026
  */
 public class TemperatureData {
 
-   
-    
-    PropertyChangeListener pcl;
+    private float temperature;
+    private boolean celsius = true;
+    private final PropertyChangeSupport pcs = new PropertyChangeSupport(this);
+
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
+        pcs.addPropertyChangeListener(listener);
+    }
+
     public float getTemperature() {
         return temperature;
     }
-    
-    public void addPropertyChangeListener(PropertyChangeListener outsidePcl)
-    {
-        this.pcl = outsidePcl;
-    }
 
-    /**
-     * @param temperature the temperature to set
-     */
-    public void setTemperature(String temperature)  {
-        
+    public void setTemperature(String temperature) {
+
         System.out.println("Temperature is " + temperature);
-        float temp, oldTemp;
-        oldTemp = this.temperature;
-        localDateTime = now();
-        try 
-        {
-            this.temperature = Float.parseFloat(temperature);
-            pcl.propertyChange(new PropertyChangeEvent(this, "temperature", oldTemp, this.temperature));
-            pcl.propertyChange(new PropertyChangeEvent(this, "feedback", "", toString()));
-  
-        }
-        catch (Exception e)
-                {
-                   pcl.propertyChange(new PropertyChangeEvent(this, "feedback", 0, "Invalid entry"));
-                   return;
-                }
+        float oldTemp = this.temperature;
 
-          }
-    
-    public String toString()
-    {
-        String shownTemperature = String.valueOf(this.temperature);
-        if (this.temperature>37.9) return  "You should see a doctor";
-        else return "You are ok";
+        try {
+            this.temperature = Float.parseFloat(temperature);
+
+            // Fire property change for temperature
+            pcs.firePropertyChange("temperature", oldTemp, this.temperature);
+
+            // Fire property change for feedback
+            pcs.firePropertyChange("feedback", "", toString());
+
+        } catch (NumberFormatException e) {
+            pcs.firePropertyChange("feedback", "", "Invalid temperature entry: " + temperature);
+        }
     }
-    
-    private float temperature;
-    
-    private boolean celsius = true;
-    
-    private LocalDateTime localDateTime;
-    
+
+    public String toString() {
+        if (this.temperature > 37.9) {
+            return "Temperature: " + temperature + "°C - You should see a doctor";
+        } else {
+            return "Temperature: " + temperature + "°C - You are ok";
+        }
+    }
 }
