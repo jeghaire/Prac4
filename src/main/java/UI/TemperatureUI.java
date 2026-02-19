@@ -4,9 +4,13 @@
  */
 package UI;
 
-import Data.TemperatureData;
+import Controller.TemperatureController;
+import Model.Temperature;
+import Model.TemperatureModel;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 /**
  *
@@ -14,15 +18,18 @@ import java.beans.PropertyChangeListener;
  */
 public class TemperatureUI extends javax.swing.JFrame implements PropertyChangeListener {
 
-    /**
-     * Creates new form TemperatureUI
-     */
-    TemperatureData td = new TemperatureData();
-    
-    
-    public TemperatureUI() {
+    private final TemperatureController controller;
+
+
+    public TemperatureUI(TemperatureModel model, TemperatureController controller) {
+
+        /**
+         * Creates new form TemperatureUI
+         */
+        this.controller = controller;
+
         initComponents();
-        td.addPropertyChangeListener(this);
+        model.addPropertyChangeListener(this);
     }
 
     /**
@@ -106,8 +113,13 @@ public class TemperatureUI extends javax.swing.JFrame implements PropertyChangeL
     private void btnCheckActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCheckActionPerformed
         // TODO add your handling code here:
 
-        td.setTemperature(txtTemperature.getText(), rdbCelsius.isSelected());
-        
+        boolean isCelsius = rdbCelsius.isSelected();
+
+        controller.updateTemperature(
+                txtTemperature.getText(),
+                isCelsius
+        );
+
     }//GEN-LAST:event_btnCheckActionPerformed
 
     /**
@@ -140,7 +152,15 @@ public class TemperatureUI extends javax.swing.JFrame implements PropertyChangeL
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
-                new TemperatureUI().setVisible(true);
+
+                TemperatureModel model = new TemperatureModel();
+                TemperatureController controller =
+                        new TemperatureController(model);
+
+                TemperatureUI view =
+                        new TemperatureUI(model, controller);
+
+               view.setVisible(true);
             }
         });
     }
@@ -157,6 +177,39 @@ public class TemperatureUI extends javax.swing.JFrame implements PropertyChangeL
 
     @Override
     public void propertyChange(PropertyChangeEvent evt) {
-        if (evt.getPropertyName().equals("feedback")) txtFeedback.setText(String.valueOf(evt.getNewValue()));
+
+        if ("temperature".equals(evt.getPropertyName())) {
+
+            Temperature temperature =
+                    (Temperature) evt.getNewValue();
+
+            txtFeedback.setText(buildMessage(temperature));
         }
+    }
+
+    private String buildMessage(Temperature temperature) {
+        LocalDateTime now = LocalDateTime.now();
+
+        DateTimeFormatter formatter =
+                DateTimeFormatter.ofPattern("dd/MM/yy HH:mm");
+
+        String timeStamp = now.format(formatter);
+
+        String unit = temperature.getUnit() ==
+                Temperature.Unit.CELSIUS ? "C" : "F";
+
+        String status;
+
+        if (temperature.isFever()) {
+            status = "Your temperature is too high.";
+        } else if (temperature.isLow()) {
+            status = "Your temperature is too low.";
+        } else {
+            status = "Your temperature is normal.";
+        }
+
+        return temperature.getValue() + "°" + unit + " - " + status + " - " + timeStamp;
+    }
+
+
 }
