@@ -34,11 +34,13 @@ public class TemperatureUI extends javax.swing.JFrame implements PropertyChangeL
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        buttonGroup1 = new javax.swing.ButtonGroup();
+        bgrUnit = new javax.swing.ButtonGroup();
         txtTemperature = new javax.swing.JTextField();
         lblTemperature = new javax.swing.JLabel();
         btnCheck = new javax.swing.JButton();
         txtFeedback = new javax.swing.JTextField();
+        rdbCelsius = new javax.swing.JRadioButton();
+        rdbFahrenheit = new javax.swing.JRadioButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -50,6 +52,13 @@ public class TemperatureUI extends javax.swing.JFrame implements PropertyChangeL
                 btnCheckActionPerformed(evt);
             }
         });
+
+        bgrUnit.add(rdbCelsius);
+        rdbCelsius.setSelected(true);
+        rdbCelsius.setText("Celsius");
+
+        bgrUnit.add(rdbFahrenheit);
+        rdbFahrenheit.setText("Fahrenheit");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -68,7 +77,11 @@ public class TemperatureUI extends javax.swing.JFrame implements PropertyChangeL
                 .addComponent(lblTemperature)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(txtTemperature, javax.swing.GroupLayout.PREFERRED_SIZE, 111, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(122, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(rdbFahrenheit)
+                    .addComponent(rdbCelsius))
+                .addContainerGap(38, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -76,8 +89,11 @@ public class TemperatureUI extends javax.swing.JFrame implements PropertyChangeL
                 .addGap(37, 37, 37)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(txtTemperature, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(lblTemperature))
-                .addGap(61, 61, 61)
+                    .addComponent(lblTemperature)
+                    .addComponent(rdbCelsius))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(rdbFahrenheit)
+                .addGap(34, 34, 34)
                 .addComponent(btnCheck)
                 .addGap(18, 18, 18)
                 .addComponent(txtFeedback, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -90,7 +106,7 @@ public class TemperatureUI extends javax.swing.JFrame implements PropertyChangeL
     private void btnCheckActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCheckActionPerformed
         // TODO add your handling code here:
 
-        td.setTemperature(txtTemperature.getText());
+        td.setTemperature(txtTemperature.getText(), rdbCelsius.isSelected());
         
     }//GEN-LAST:event_btnCheckActionPerformed
 
@@ -130,9 +146,11 @@ public class TemperatureUI extends javax.swing.JFrame implements PropertyChangeL
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.ButtonGroup bgrUnit;
     private javax.swing.JButton btnCheck;
-    private javax.swing.ButtonGroup buttonGroup1;
     private javax.swing.JLabel lblTemperature;
+    private javax.swing.JRadioButton rdbCelsius;
+    private javax.swing.JRadioButton rdbFahrenheit;
     private javax.swing.JTextField txtFeedback;
     private javax.swing.JTextField txtTemperature;
     // End of variables declaration//GEN-END:variables

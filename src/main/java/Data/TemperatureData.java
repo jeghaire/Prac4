@@ -6,6 +6,8 @@ package Data;
 
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.util.Date;
+import java.text.SimpleDateFormat;
 
 /**
  *
@@ -14,7 +16,7 @@ import java.beans.PropertyChangeSupport;
 public class TemperatureData {
 
     private float temperature;
-    private boolean celsius = true;
+    private boolean isCelsius;
     private final PropertyChangeSupport pcs = new PropertyChangeSupport(this);
 
     public void addPropertyChangeListener(PropertyChangeListener listener) {
@@ -25,11 +27,12 @@ public class TemperatureData {
         return temperature;
     }
 
-    public void setTemperature(String temperature) {
+    public void setTemperature(String temperature, boolean isCelsius) {
 
-        System.out.println("Temperature is " + temperature);
+//        System.out.println("Temperature is " + temperature);
         float oldTemp = this.temperature;
-
+        this.isCelsius = isCelsius;
+        
         try {
             this.temperature = Float.parseFloat(temperature);
 
@@ -44,11 +47,28 @@ public class TemperatureData {
         }
     }
 
-    public String toString() {
-        if (this.temperature > 37.9) {
-            return "Temperature: " + temperature + "°C - You should see a doctor";
+    @Override
+    public String toString() {        
+        Date now = new Date();
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yy HH:mm");
+        String timeStamp = sdf.format(now);
+        
+        String unit = isCelsius ? "C" : "F";
+
+        double feverThreshold = isCelsius ? 37.2 : 99.0;
+        double lowThreshold = isCelsius ? 36.0 : 97.0;
+        
+        String status;
+        
+        if (temperature > feverThreshold) {
+            status = "Your temperature is too high, you should see a doctor.";
+        } else if (temperature < lowThreshold) {
+            status = "Your temperature is too low, you should see a doctor."; 
         } else {
-            return "Temperature: " + temperature + "°C - You are ok";
+            status = "Your temperature is okay";
         }
+
+        return "At " + timeStamp + ", your temperature was " + temperature + "°" + unit + " - " + status;
     }
+
 }
